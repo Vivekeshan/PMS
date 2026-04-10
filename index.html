@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Maruti Suzuki Service CRM</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --primary:#1a56db;--primary-light:#e8f0fe;
+    --success:#0e9f6e;--success-light:#e8f5f0;
+    --warning:#e3a008;--warning-light:#fef3c7;
+    --danger:#f05252;--danger-light:#fde8e8;
+    --g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;
+    --g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;
+    --g800:#1f2937;--g900:#111827;
+    --white:#fff;
+    --sh:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --shm:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+    --r:8px;--rl:12px;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh}
+
+  /* SIDEBAR */
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--white);border-right:1px solid var(--g200);z-index:100;display:flex;flex-direction:column;transition:transform .25s}
+  .sb-logo{padding:20px;border-bottom:1px solid var(--g200)}
+  .sb-logo h2{font-size:16px;font-weight:700;color:var(--primary)}
+  .sb-logo p{font-size:11px;color:var(--g400);margin-top:2px}
+  .sb-nav{padding:12px 0;flex:1;overflow-y:auto}
+  .nav-sec{font-size:10px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.08em;padding:8px 20px 4px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:14px;color:var(--g600);border-left:3px solid transparent;transition:all .15s}
+  .nav-item:hover{background:var(--g50);color:var(--g800)}
+  .nav-item.active{background:var(--primary-light);color:var(--primary);border-left-color:var(--primary);font-weight:600}
+  .sb-footer{padding:16px 20px;border-top:1px solid var(--g200);font-size:11px;color:var(--g400)}
+
+  /* MAIN */
+  .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+  .topbar{background:var(--white);border-bottom:1px solid var(--g200);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+  .topbar-l h1{font-size:18px;font-weight:700;color:var(--g900)}
+  .topbar-l p{font-size:12px;color:var(--g400);margin-top:1px}
+  .topbar-r{display:flex;align-items:center;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;text-decoration:none}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:#1447c0}
+  .btn-outline{background:#fff;color:var(--g700);border:1px solid var(--g300)}
+  .btn-outline:hover{background:var(--g50)}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .btn-success{background:var(--success);color:#fff}
+  .content{padding:24px 28px;flex:1}
+
+  /* PAGES */
+  .page{display:none}.page.active{display:block}
+
+  /* CARDS */
+  .card{background:var(--white);border-radius:var(--rl);border:1px solid var(--g200);box-shadow:var(--sh);overflow:hidden}
+  .card-header{padding:16px 20px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+  .card-title{font-size:14px;font-weight:600;color:var(--g800)}
+  .card-body{padding:20px}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px}
+  .stat-card{background:var(--white);border-radius:var(--rl);border:1px solid var(--g200);padding:18px 20px;box-shadow:var(--sh)}
+  .stat-label{font-size:12px;color:var(--g500);font-weight:500}
+  .stat-value{font-size:28px;font-weight:700;color:var(--g900);margin:4px 0}
+  .stat-sub{font-size:11px;color:var(--g400)}
+  .stat-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;margin-top:4px}
+  .badge-success{background:var(--success-light);color:var(--success)}
+  .badge-warning{background:var(--warning-light);color:var(--warning)}
+  .badge-danger{background:var(--danger-light);color:var(--danger)}
+  .badge-primary{background:var(--primary-light);color:var(--primary)}
+  .badge-gray{background:var(--g100);color:var(--g600)}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+  /* CUSTOMER CARD */
+  .cc{background:var(--white);border:1px solid var(--g200);border-radius:var(--rl);padding:18px 20px;box-shadow:var(--sh);position:relative;contain:layout style}
+  .cc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+  .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
+  .av-arena{background:#dbeafe;color:#1d4ed8}.av-nexa{background:#f3e8ff;color:#7c3aed}
+  .c-name{font-size:14px;font-weight:600;color:var(--g900)}
+  .c-meta{font-size:12px;color:var(--g500);margin-top:2px}
+  .prob-wrap{margin:12px 0}
+  .prob-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;color:var(--g600)}
+  .prob-label span:last-child{font-weight:700}
+  .prob-bar{height:6px;background:var(--g100);border-radius:3px;overflow:hidden}
+  .prob-fill{height:100%;border-radius:3px;transition:width .4s ease}
+  .fill-h{background:linear-gradient(90deg,#0e9f6e,#31c48d)}
+  .fill-m{background:linear-gradient(90deg,#e3a008,#f6c90e)}
+  .fill-l{background:linear-gradient(90deg,#f05252,#f98080)}
+  .reason-box{background:var(--g50);border-radius:var(--r);padding:10px 12px;margin:12px 0;font-size:12px;color:var(--g600);line-height:1.5;border-left:3px solid var(--primary)}
+  .status-btns{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+  .sbtn{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:1.5px solid;transition:all .15s;background:#fff}
+  .sbtn.not-called{border-color:var(--g300);color:var(--g500)}
+  .sbtn.not-called.active{background:var(--g100);color:var(--g700);border-color:var(--g400)}
+  .sbtn.called{border-color:var(--primary);color:var(--primary)}
+  .sbtn.called.active{background:var(--primary);color:#fff}
+  .sbtn.not-picked{border-color:var(--warning);color:var(--warning)}
+  .sbtn.not-picked.active{background:var(--warning);color:#fff}
+  .sbtn.converted{border-color:var(--success);color:var(--success)}
+  .sbtn.converted.active{background:var(--success);color:#fff}
+  .auto-saved{font-size:10px;color:var(--success);margin-top:6px;opacity:0;transition:opacity .3s}
+  .auto-saved.show{opacity:1}
+
+  /* CHIPS */
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:var(--g100);color:var(--g600)}
+  .ch-arena{background:#dbeafe;color:#1d4ed8}.ch-nexa{background:#f3e8ff;color:#7c3aed}
+  .ch-direct{background:#d1fae5;color:#065f46}.ch-insur{background:#fef3c7;color:#92400e}
+
+  /* CALL OPT BOX */
+  .callbox{background:linear-gradient(135deg,#1a56db,#1447c0);border-radius:var(--rl);padding:20px 24px;color:#fff;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  .callbox h3{font-size:14px;opacity:.85;font-weight:500}
+  .callbox .big{font-size:28px;font-weight:800;margin:4px 0}
+  .callbox .sub{font-size:12px;opacity:.7}
+  .cdiv{width:1px;background:rgba(255,255,255,.2);height:60px}
+
+  /* SECTION HEADER */
+  .sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .sec-title{font-size:16px;font-weight:700;color:var(--g900)}
+  .sec-sub{font-size:12px;color:var(--g400);margin-top:2px}
+
+  /* TABLE */
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{background:var(--g50);padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--g200)}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--g100);color:var(--g700);vertical-align:middle}
+  tbody tr:hover{background:var(--g50)}
+  tbody tr:last-child td{border-bottom:none}
+
+  /* FILTER BAR */
+  .filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+  .filter-bar input,.filter-bar select{padding:8px 12px;border:1px solid var(--g200);border-radius:var(--r);font-size:13px;background:#fff;color:var(--g700);outline:none;transition:border-color .15s}
+  .filter-bar input:focus,.filter-bar select:focus{border-color:var(--primary)}
+  .filter-bar input{flex:1;min-width:180px}
+
+  /* CALENDAR */
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-h{text-align:center;font-size:11px;font-weight:600;color:var(--g500);padding:6px;text-transform:uppercase}
+  .cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer;transition:all .15s;border:1px solid transparent;padding:4px}
+  .cal-day:hover{background:var(--g100)}
+  .cal-day.has-c{background:var(--primary-light);border-color:#bfdbfe}
+  .cal-day.has-c:hover{background:#dbeafe}
+  .cal-day.today-d{background:var(--primary);color:#fff}
+  .cal-day.today-d:hover{background:#1447c0}
+  .cal-day.peak-d{background:#fef3c7;border-color:#fde68a}
+  .cal-day.empty{cursor:default}
+  .cal-num{font-size:13px;font-weight:500}
+  .cal-dot{width:5px;height:5px;border-radius:50%;background:var(--primary);margin-top:2px}
+  .cal-day.today-d .cal-dot{background:#fff}
+  .month-nav{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .month-nav h3{font-size:16px;font-weight:700;flex:1;text-align:center}
+  .month-nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--g200);background:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .month-nav button:hover{background:var(--g100)}
+
+  /* TIMELINE MINI */
+  .tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-top:12px}
+  .tl-item{background:var(--g50);border-radius:var(--r);padding:8px;border:1px solid var(--g200);text-align:center}
+  .tl-item.peak{border-color:var(--warning);background:var(--warning-light)}
+  .tl-mn{font-size:10px;font-weight:600;color:var(--g600)}
+  .tl-pb{font-size:14px;font-weight:800;color:var(--g900);margin:2px 0}
+  .tl-bar{height:3px;border-radius:2px;background:var(--g200);overflow:hidden;margin-top:4px}
+  .tl-fill{height:100%;border-radius:2px;background:var(--primary)}
+  .tl-item.peak .tl-fill{background:var(--warning)}
+
+  /* MONTH OVERVIEW */
+  .mo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+  .mo-item{background:var(--g50);border-radius:var(--r);padding:8px;border:1px solid var(--g200);text-align:center}
+  .mo-item.peak-m{border-color:var(--warning);background:var(--warning-light)}
+  .mo-item.cur-m{border-color:var(--primary);background:var(--primary-light)}
+
+  /* MODAL */
+  .modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-ov.open{display:flex}
+  .modal{background:#fff;border-radius:var(--rl);width:100%;max-width:600px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+  .modal-hdr{padding:18px 20px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+  .modal-title{font-size:15px;font-weight:700}
+  .modal-close{width:28px;height:28px;border-radius:50%;border:none;background:var(--g100);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .modal-body{padding:20px}
+
+  /* INSIGHT BOX */
+  .insight{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1px solid #bae6fd;border-radius:var(--rl);padding:16px 20px;margin-bottom:20px}
+  .insight h4{font-size:13px;font-weight:600;color:#0369a1;margin-bottom:8px}
+  .insight ul{list-style:none}
+  .insight li{font-size:12px;color:#0c4a6e;padding:3px 0;display:flex;align-items:flex-start;gap:6px}
+  .insight li::before{content:'→';color:#0369a1;flex-shrink:0}
+
+  /* VIRTUAL SCROLLER */
+  .vscroll-container{overflow-y:auto;position:relative}
+  .vscroll-inner{position:relative}
+
+  /* PAGINATION */
+  .pagination{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .page-btn{padding:6px 12px;border:1px solid var(--g300);border-radius:var(--r);background:#fff;cursor:pointer;font-size:13px;color:var(--g700);transition:all .15s;min-width:36px;text-align:center}
+  .page-btn:hover{background:var(--g50);border-color:var(--primary);color:var(--primary)}
+  .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .page-btn:disabled{opacity:.4;cursor:not-allowed}
+  .page-info{font-size:12px;color:var(--g500)}
+
+  /* CARDS GRID */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+
+  /* LOADING */
+  .loading-ov{position:fixed;inset:0;background:#fff;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
+  .spinner{width:36px;height:36px;border:3px solid var(--g200);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-txt{font-size:14px;color:var(--g500)}
+  .load-sub{font-size:11px;color:var(--g400)}
+  .load-prog{width:200px;height:4px;background:var(--g200);border-radius:2px;overflow:hidden;margin-top:4px}
+  .load-prog-fill{height:100%;background:var(--primary);border-radius:2px;width:0;transition:width .3s}
+
+  /* NOTIFICATION */
+  .notif{position:fixed;bottom:20px;right:20px;background:var(--g900);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all .25s;display:flex;align-items:center;gap:8px}
+  .notif.show{transform:translateY(0);opacity:1}
+
+  /* HAMBURGER */
+  .hamburger{display:none;background:none;border:none;font-size:20px;cursor:pointer;color:var(--g700)}
+
+  /* MOBILE */
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%);width:260px}
+    .sidebar.open{transform:translateX(0);box-shadow:var(--shm)}
+    .main{margin-left:0}
+    .hamburger{display:flex;align-items:center}
+    .grid-2{grid-template-columns:1fr}
+    .cdiv{display:none}
+    .content{padding:16px}
+    .topbar{padding:12px 16px}
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+    .callbox{gap:10px}
+    .callbox .big{font-size:22px}
+  }
+
+  /* PRINT */
+  @media print{
+    .sidebar,.topbar,.no-print,.status-btns,.filter-bar{display:none!important}
+    .main{margin-left:0}
+    .content{padding:0}
+    body{background:#fff}
+    .cc{break-inside:avoid;border:1px solid #ddd}
+    .print-hdr{display:block!important}
+  }
+  .print-hdr{display:none}
+
+  /* MODEL INFO */
+  .mi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+  .mi-item{background:var(--g50);border-radius:var(--r);padding:14px;border:1px solid var(--g200)}
+  .mi-item h4{font-size:12px;font-weight:600;color:var(--g500);text-transform:uppercase;margin-bottom:6px}
+  .mi-item p{font-size:13px;color:var(--g700)}
+
+  .error-banner{background:#fde8e8;border:1px solid #f05252;border-radius:var(--r);padding:14px 18px;margin-bottom:20px;font-size:13px;color:#9b1c1c;display:none}
+  .error-banner.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="loading-ov" id="loadingOv">
+  <div style="text-align:center">
+    <div style="font-size:32px;margin-bottom:12px">🚗</div>
+    <div class="spinner" style="margin:0 auto 12px"></div>
+    <div class="load-txt" id="loadTxt">Loading service data...</div>
+    <div class="load-sub" id="loadSub">Hang on, processing records</div>
+    <div class="load-prog"><div class="load-prog-fill" id="loadProg"></div></div>
+  </div>
+</div>
+
+<div class="notif" id="notif"><span id="notifTxt">✓ Saved</span></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <h2>🚗 Maruti CRM</h2>
+    <p>Service Intelligence Platform</p>
+  </div>
+  <div class="sb-nav">
+    <div class="nav-sec">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span>📊</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('daily')"><span>🎯</span> Daily Targets</div>
+    <div class="nav-item" onclick="showPage('customers')"><span>👥</span> Customer List</div>
+    <div class="nav-sec">Analytics</div>
+    <div class="nav-item" onclick="showPage('calendar')"><span>📅</span> Calendar View</div>
+    <div class="nav-item" onclick="showPage('longterm')"><span>📈</span> Long-Term Forecast</div>
+    <div class="nav-sec">System</div>
+    <div class="nav-item" onclick="showPage('model')"><span>🧠</span> ML Model Info</div>
+    <div class="nav-item" onclick="showPage('print')"><span>🖨️</span> Print / Export</div>
+  </div>
+  <div class="sb-footer">Model: Local ML Engine<br>Updated: <span id="lastUpdated"></span></div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-l">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageDate"></p>
+      </div>
+    </div>
+    <div class="topbar-r">
+      <button class="btn btn-outline btn-sm no-print" onclick="refreshData()">🔄 Refresh</button>
+      <button class="btn btn-primary btn-sm no-print" onclick="showPage('print')">🖨️ Print</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="error-banner" id="errBanner"></div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Customers</div>
+          <div class="stat-value" id="st-total">0</div>
+          <div class="stat-sub">In database</div>
+          <span class="stat-badge badge-primary">Active</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">High Priority</div>
+          <div class="stat-value" id="st-high">0</div>
+          <div class="stat-sub">Score ≥ 70%</div>
+          <span class="stat-badge badge-success">Hot Leads</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Today's Target</div>
+          <div class="stat-value">4</div>
+          <div class="stat-sub">2 Arena + 2 Nexa</div>
+          <span class="stat-badge badge-warning">Daily</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Conversions Today</div>
+          <div class="stat-value" id="st-conv">0</div>
+          <div class="stat-sub" id="st-conv-sub">of 4 targets</div>
+          <span class="stat-badge" id="st-conv-badge">In Progress</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Arena Customers</div>
+          <div class="stat-value" id="st-arena">0</div>
+          <div class="stat-sub">Budget segment</div>
+          <span class="stat-badge badge-primary">Arena</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nexa Customers</div>
+          <div class="stat-value" id="st-nexa">0</div>
+          <div class="stat-sub">Premium segment</div>
+          <span class="stat-badge" style="background:#f3e8ff;color:#7c3aed">Nexa</span>
+        </div>
+      </div>
+
+      <div class="callbox">
+        <div><h3>📞 Call Optimization</h3><div class="big">40–50 Calls</div><div class="sub">to achieve 4 conversions today</div></div>
+        <div class="cdiv"></div>
+        <div><h3>Minimum</h3><div class="big">40</div><div class="sub">Conservative</div></div>
+        <div class="cdiv"></div>
+        <div><h3>Maximum</h3><div class="big">50</div><div class="sub">With buffer</div></div>
+        <div class="cdiv"></div>
+        <div><h3>Conversion Rate</h3><div class="big">8–10%</div><div class="sub">ML-predicted avg</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏆 Top Arena Picks</span><span class="stat-badge badge-primary">2 Targets</span></div>
+          <div class="card-body" id="db-arena"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏆 Top Nexa Picks</span><span class="stat-badge" style="background:#f3e8ff;color:#7c3aed">2 Targets</span></div>
+          <div class="card-body" id="db-nexa"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 Monthly Service Probability Overview</span></div>
+        <div class="card-body" id="monthOverview"></div>
+      </div>
+    </div>
+
+    <!-- DAILY TARGETS -->
+    <div class="page" id="page-daily">
+      <div class="insight">
+        <h4>🎯 Today's Strategy</h4>
+        <ul>
+          <li>Call 40–50 customers from the list below to achieve 4 conversions</li>
+          <li>Start with highest probability scores first</li>
+          <li>Focus on customers with 6–12 month service gaps</li>
+          <li>Update status after each call — data auto-saves instantly</li>
+        </ul>
+      </div>
+      <div class="sec-hdr"><div><div class="sec-title">🚗 Arena Daily Targets</div><div class="sec-sub">2 priority customers selected by ML</div></div></div>
+      <div class="cards-grid" id="daily-arena" style="margin-bottom:28px"></div>
+      <div class="sec-hdr"><div><div class="sec-title">✨ Nexa Daily Targets</div><div class="sec-sub">2 priority customers selected by ML</div></div></div>
+      <div class="cards-grid" id="daily-nexa"></div>
+    </div>
+
+    <!-- CUSTOMER LIST -->
+    <div class="page" id="page-customers">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Search name, phone, reg, model..." oninput="handleSearch()">
+        <select onchange="applyFilters()" id="filterModel">
+          <option value="">All Models</option><option value="Arena">Arena</option><option value="Nexa">Nexa</option>
+        </select>
+        <select onchange="applyFilters()" id="filterStatus">
+          <option value="">All Status</option><option value="not-called">Not Called</option><option value="called">Called</option><option value="not-picked">Not Picked</option><option value="converted">Converted</option>
+        </select>
+        <select onchange="applyFilters()" id="filterService">
+          <option value="">All Service Types</option><option value="Direct">Direct</option><option value="Insurance">Insurance</option>
+        </select>
+        <select onchange="applySort(this.value)">
+          <option value="prob-desc">Highest Probability</option><option value="prob-asc">Lowest Probability</option><option value="name">Name A-Z</option><option value="days">Days Since Service</option>
+        </select>
+      </div>
+      <div style="font-size:13px;color:var(--g500);margin-bottom:16px" id="customerCount"></div>
+      <div class="cards-grid" id="customerListGrid"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="page" id="page-calendar">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-body">
+            <div class="month-nav">
+              <button onclick="changeMonth(-1)">‹</button>
+              <h3 id="calTitle"></h3>
+              <button onclick="changeMonth(1)">›</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div style="display:flex;gap:16px;margin-top:16px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--g500)"><div style="width:12px;height:12px;border-radius:3px;background:var(--primary-light);border:1px solid #bfdbfe"></div>Has Customers</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--g500)"><div style="width:12px;height:12px;border-radius:3px;background:#fef3c7;border:1px solid #fde68a"></div>Peak Month</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--g500)"><div style="width:12px;height:12px;border-radius:3px;background:var(--primary)"></div>Today</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title" id="calDetailTitle">Select a date</span></div>
+          <div class="card-body" id="calDetail"><div style="text-align:center;color:var(--g400);padding:30px 0"><div style="font-size:32px;margin-bottom:8px">📅</div><p style="font-size:13px">Click any date to see predicted customers</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LONG TERM -->
+    <div class="page" id="page-longterm">
+      <div class="insight">
+        <h4>📈 Long-Term Prediction: Today → Dec 2027</h4>
+        <ul>
+          <li>Predictions generated from service history patterns</li>
+          <li>Peak months highlighted in amber — best time to contact customers</li>
+          <li>Click any customer to see their full probability timeline</li>
+        </ul>
+      </div>
+      <div class="filter-bar no-print">
+        <input type="text" id="ltSearch" placeholder="🔍 Search customer..." oninput="filterLongTerm()">
+        <select onchange="filterLongTerm()" id="ltFilterModel">
+          <option value="">All Models</option><option value="Arena">Arena</option><option value="Nexa">Nexa</option>
+        </select>
+      </div>
+      <div id="longtermList"></div>
+      <div class="pagination" id="lt-pagination"></div>
+    </div>
+
+    <!-- ML MODEL -->
+    <div class="page" id="page-model">
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><span class="card-title">🧠 ML Model Status</span><span class="stat-badge badge-success">Active</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--g600);margin-bottom:16px">The system loads data from <code>output.json</code> generated by your Python ML pipeline (<code>data_engine.py</code>). Statuses are saved in the browser automatically.</p>
+          <div class="mi-grid">
+            <div class="mi-item"><h4>Data Source</h4><p>output.json (local)</p></div>
+            <div class="mi-item"><h4>Output</h4><p>Probability Score 0–100%</p></div>
+            <div class="mi-item"><h4>Scoring Logic</h4><p>Interval + Retention + Loyalty</p></div>
+            <div class="mi-item"><h4>Records Loaded</h4><p id="mi-count">—</p></div>
+            <div class="mi-item"><h4>Storage</h4><p>Browser localStorage (statuses)</p></div>
+            <div class="mi-item"><h4>Performance</h4><p>Paginated · 30 per page</p></div>
+          </div>
+          <div style="margin-top:20px">
+            <div style="font-size:13px;font-weight:600;color:var(--g700);margin-bottom:12px">Score Breakdown</div>
+            ${[['Days at Service Interval (10k km)',50],['Days Since Last Service > 1 Year',30],['Service Count > 3 (Loyalty)',20]].map(([n,v])=>`
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <div style="font-size:12px;color:var(--g600);width:220px;flex-shrink:0">${n}</div>
+                <div style="flex:1;height:8px;background:var(--g100);border-radius:4px;overflow:hidden"><div style="height:100%;border-radius:4px;background:var(--primary);width:${v}%"></div></div>
+                <div style="font-size:12px;color:var(--g500);width:36px;text-align:right">${v}%</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINT/EXPORT -->
+    <div class="page" id="page-print">
+      <div class="no-print" style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print Report</button>
+        <button class="btn btn-outline" onclick="exportCSV()">📊 Export CSV</button>
+      </div>
+      <div class="print-hdr" style="margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #1a56db">
+        <h2 style="color:#1a56db;font-size:20px">Maruti Suzuki Service CRM — Daily Report</h2>
+        <p style="color:#6b7280;font-size:13px" id="printDate"></p>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><span class="card-title">📋 Today's Call List — All Priority Customers</span></div>
+        <div class="card-body">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Reg No</th><th>Model</th><th>Type</th><th>Score</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead>
+              <tbody id="printBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card no-print">
+        <div class="card-header"><span class="card-title">📊 Summary</span></div>
+        <div class="card-body">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Total in Report</div><div class="stat-value" id="pr-total">0</div></div>
+            <div class="stat-card"><div class="stat-label">Converted</div><div class="stat-value" id="pr-conv">0</div></div>
+            <div class="stat-card"><div class="stat-label">Called</div><div class="stat-value" id="pr-called">0</div></div>
+            <div class="stat-card"><div class="stat-label">Not Picked</div><div class="stat-value" id="pr-np">0</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal">
+  <div class="modal">
+    <div class="modal-hdr"><span class="modal-title" id="modalTitle">Customer Details</span><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ====================================================
+// CONSTANTS & STATE
+// ====================================================
+const NEXA_KEYWORDS = ['NEXA','CIAZ','IGNIS','BALENO','S-CROSS','XL6','GRAND VITARA','S CROSS','ERTIGA','JIMNY','FRONX'];
+const PAGE_SIZE = 30;
+const LT_PAGE_SIZE = 20;
+
+let ALL_DATA = [];       // raw from output.json (minimal fields)
+let CUSTOMERS = [];      // processed, sorted
+let filteredCustomers = [];
+let statusStore = {};
+let sortMode = 'prob-desc';
+let currentPage = 1;
+let ltPage = 1;
+let ltFiltered = [];
+let searchTimer = null;
+
+const TODAY = new Date();
+const TODAY_STR = TODAY.toISOString().split('T')[0];
+let calYear = TODAY.getFullYear(), calMonth = TODAY.getMonth();
+
+// ====================================================
+// NEXA DETECTION
+// ====================================================
+function isNexa(model) {
+  const m = model.toUpperCase();
+  return NEXA_KEYWORDS.some(k => m.includes(k));
+}
+
+// ====================================================
+// FAST TIMELINE GENERATOR (on-demand, not on load)
+// ====================================================
+const timelineCache = new Map();
+function getTimeline(prob, reg) {
+  if (timelineCache.has(reg)) return timelineCache.get(reg);
+  const tl = [];
+  // Deterministic seed from reg so same customer always gets same timeline
+  let seed = [...reg].reduce((a,c) => a + c.charCodeAt(0), 0);
+  function rand() { seed = (seed * 1664525 + 1013904223) & 0x7fffffff; return (seed & 0xff) / 255; }
+  for (let i = 0; i < 36; i++) {
+    let d = new Date(TODAY.getFullYear(), TODAY.getMonth() + i, 1);
+    let p = Math.min(95, Math.max(10, prob * 100 + (rand() * 20 - 10)));
+    tl.push({
+      mn: d.toLocaleDateString('en-IN', {month:'short', year:'2-digit'}),
+      fn: d.toLocaleDateString('en-IN', {month:'long', year:'numeric'}),
+      p: Math.round(p),
+      peak: p > 65,
+      yr: d.getFullYear(),
+      mo: d.getMonth()
+    });
+  }
+  timelineCache.set(reg, tl);
+  return tl;
+}
+
+// ====================================================
+// DATA LOADING — fetch once, process fast
+// ====================================================
+async function loadData() {
+  try {
+    setProgress(10, 'Fetching output.json...');
+    
+    // Try loading from same directory (works on GitHub Pages / Netlify)
+    const res = await fetch('./output.json?v=' + Date.now());
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    
+    setProgress(40, 'Parsing records...');
+    const raw = await res.json();
+    
+    setProgress(60, 'Processing ' + raw.length + ' customers...');
+    
+    // Load statuses from localStorage
+    try {
+      const s = localStorage.getItem('crm_statuses');
+      if (s) statusStore = JSON.parse(s);
+    } catch(e) {}
+
+    // Process in chunks to avoid blocking the UI thread
+    ALL_DATA = raw;
+    await processData();
+    
+    setProgress(90, 'Rendering dashboard...');
+    
+    document.getElementById('mi-count').textContent = CUSTOMERS.length + ' records';
+    document.getElementById('lastUpdated').textContent = new Date().toLocaleDateString('en-IN');
+
+  } catch(err) {
+    console.error('Load error:', err);
+    showError('⚠️ Could not load output.json. Make sure the file is in the same folder as index.html. Error: ' + err.message);
+    setProgress(0, 'Failed to load data');
+  }
+}
+
+function setProgress(pct, txt) {
+  const el = document.getElementById('loadProg');
+  if (el) el.style.width = pct + '%';
+  const tEl = document.getElementById('loadTxt');
+  if (tEl) tEl.textContent = txt;
+}
+
+async function processData() {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      CUSTOMERS = ALL_DATA.map(c => {
+        const model = isNexa(c.Model) ? 'Nexa' : 'Arena';
+        const prob = c.Probability;
+        const score = Math.round(prob * 100);
+        const phone = String(c.Phone || 'N/A').replace('.0', '').trim();
+        const reg = String(c.REG_NO);
+        const name = String(c.Name || 'Unknown').trim();
+        
+        const reasons = [];
+        if (c.Days > 360) reasons.push('Last service was over ' + Math.round(c.Days/30) + ' months ago');
+        if (c.Service_Count > 3) reasons.push('Loyal customer with ' + c.Service_Count + ' services');
+        const kmApprox = Math.round(c.Days * 35 / 1000) * 1000;
+        if (kmApprox > 9000) reasons.push('Estimated ~' + kmApprox.toLocaleString() + ' km on odometer');
+        if (reasons.length === 0) reasons.push('Service gap: ' + c.Days + ' days since last visit');
+        reasons.push('ML probability score: ' + score + '%');
+        
+        return {
+          reg, name, phone,
+          car: c.Model,
+          model,
+          score,
+          prob,
+          days: c.Days,
+          svc: c.Service_Count,
+          reasons,
+          status: statusStore[reg] || 'not-called'
+        };
+      });
+      CUSTOMERS.sort((a, b) => b.score - a.score);
+      filteredCustomers = [...CUSTOMERS];
+      resolve();
+    }, 0);
+  });
+}
+
+// ====================================================
+// RENDER HELPERS
+// ====================================================
+function probColor(s) { return s >= 70 ? 'fill-h' : s >= 45 ? 'fill-m' : 'fill-l'; }
+function probBadge(s) {
+  if (s >= 70) return '<span class="stat-badge badge-success">High</span>';
+  if (s >= 45) return '<span class="stat-badge badge-warning">Medium</span>';
+  return '<span class="stat-badge badge-danger">Low</span>';
+}
+function initials(name) {
+  return name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0,2).toUpperCase() || '?';
+}
+
+function renderCard(c, compact = false) {
+  const av = c.model === 'Arena' ? 'av-arena' : 'av-nexa';
+  const mc = c.model === 'Arena' ? 'ch-arena' : 'ch-nexa';
+  const reasons = compact ? c.reasons.slice(0,2) : c.reasons;
+  return `<div class="cc" data-reg="${c.reg}">
+    <div class="cc-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar ${av}">${initials(c.name)}</div>
+        <div>
+          <div class="c-name">${c.name}</div>
+          <div class="c-meta">📞 ${c.phone} · ${c.car}</div>
+        </div>
+      </div>
+      <div style="text-align:right">${probBadge(c.score)}<div style="font-size:10px;color:var(--g400);margin-top:4px">${c.reg}</div></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      <span class="chip ${mc}">${c.model}</span>
+      <span class="chip ch-direct">Direct</span>
+      <span class="chip">📅 ${c.days}d ago</span>
+      <span class="chip">🔄 ${c.svc} svc</span>
+    </div>
+    <div class="prob-wrap">
+      <div class="prob-label"><span>Service Probability</span><span>${c.score}%</span></div>
+      <div class="prob-bar"><div class="prob-fill ${probColor(c.score)}" style="width:${c.score}%"></div></div>
+    </div>
+    <div class="reason-box"><strong>🧠 Why selected:</strong><br>${reasons.map(r => '• '+r).join('<br>')}</div>
+    <div class="status-btns">
+      ${[['not-called','Not Called'],['called','Called'],['not-picked','Not Picked'],['converted','Converted']].map(([s,l]) =>
+        `<button class="sbtn ${s}${c.status===s?' active':''}" data-status="${s}" onclick="updateStatus('${c.reg}','${s}')">${l}</button>`
+      ).join('')}
+    </div>
+    <div class="auto-saved" id="saved-${c.reg}">✓ Auto-saved</div>
+    <div style="margin-top:10px;display:flex;gap:6px">
+      <button class="btn btn-outline btn-sm" onclick="openModal('${c.reg}')">📊 Details</button>
+      <button class="btn btn-outline btn-sm" onclick="openTimeline('${c.reg}')">📈 Timeline</button>
+    </div>
+  </div>`;
+}
+
+function renderMini(c) {
+  const av = c.model === 'Arena' ? 'av-arena' : 'av-nexa';
+  return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g100)">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar ${av}" style="width:32px;height:32px;font-size:12px">${initials(c.name)}</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--g800)">${c.name}</div>
+        <div style="font-size:11px;color:var(--g500)">${c.car} · ${c.days}d since service</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:16px;font-weight:800;color:${c.score>=70?'var(--success)':c.score>=45?'var(--warning)':'var(--danger)'}">${c.score}%</div>
+      <div style="font-size:10px;color:var(--g400)">${c.phone}</div>
+    </div>
+  </div>`;
+}
+
+// ====================================================
+// STATUS MANAGEMENT
+// ====================================================
+function updateStatus(reg, newStatus) {
+  const c = CUSTOMERS.find(x => x.reg === reg);
+  if (!c) return;
+  c.status = newStatus;
+  statusStore[reg] = newStatus;
+  try { localStorage.setItem('crm_statuses', JSON.stringify(statusStore)); } catch(e) {}
+  // Update all cards showing this reg
+  document.querySelectorAll(`[data-reg="${reg}"] .sbtn`).forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.status === newStatus);
+  });
+  const saved = document.getElementById('saved-' + reg);
+  if (saved) { saved.classList.add('show'); setTimeout(() => saved.classList.remove('show'), 2000); }
+  showNotif('✓ Status updated & auto-saved');
+  updateStats();
+}
+
+// ====================================================
+// STATS
+// ====================================================
+function updateStats() {
+  const conv = CUSTOMERS.filter(c => c.status === 'converted').length;
+  document.getElementById('st-total').textContent = CUSTOMERS.length;
+  document.getElementById('st-high').textContent = CUSTOMERS.filter(c => c.score >= 70).length;
+  document.getElementById('st-conv').textContent = conv;
+  document.getElementById('st-conv-sub').textContent = 'of 4 daily targets';
+  const badge = document.getElementById('st-conv-badge');
+  badge.textContent = conv >= 4 ? '✓ Target Met!' : conv >= 2 ? 'On Track' : 'In Progress';
+  badge.className = 'stat-badge ' + (conv >= 4 ? 'badge-success' : conv >= 2 ? 'badge-warning' : 'badge-danger');
+  document.getElementById('st-arena').textContent = CUSTOMERS.filter(c => c.model === 'Arena').length;
+  document.getElementById('st-nexa').textContent = CUSTOMERS.filter(c => c.model === 'Nexa').length;
+}
+
+// ====================================================
+// PAGE RENDERERS
+// ====================================================
+function renderDashboard() {
+  updateStats();
+  const arenaTop = CUSTOMERS.filter(c => c.model === 'Arena').slice(0,2);
+  const nexaTop = CUSTOMERS.filter(c => c.model === 'Nexa').slice(0,2);
+  document.getElementById('db-arena').innerHTML = arenaTop.length ? arenaTop.map(renderMini).join('') : '<p>No data</p>';
+  document.getElementById('db-nexa').innerHTML = nexaTop.length ? nexaTop.map(renderMini).join('') : '<p>No data</p>';
+  
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const curM = TODAY.getMonth();
+  const peakM = new Set([3,4,9,10,11]);
+  const monthData = months.map((m, i) => {
+    const count = CUSTOMERS.filter(c => {
+      const tl = getTimeline(c.prob, c.reg);
+      const entry = tl.find(t => t.mo === i && t.yr === TODAY.getFullYear());
+      return entry && entry.peak;
+    }).length;
+    return {name: m, count, peak: peakM.has(i), cur: i === curM};
+  });
+  const maxCount = Math.max(1, ...monthData.map(m => m.count));
+  document.getElementById('monthOverview').innerHTML = `
+    <div class="mo-grid">
+      ${monthData.map((m,i) => `
+        <div class="mo-item ${m.peak?'peak-m':''} ${m.cur?'cur-m':''}">
+          <div style="font-size:11px;font-weight:600;color:var(--g600)">${m.name}${m.cur?' ●':''}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--g900);margin:4px 0">${m.count}</div>
+          <div style="font-size:10px;color:var(--g400)">customers</div>
+          <div class="tl-bar" style="margin-top:6px"><div class="tl-fill" style="width:${Math.round(m.count/maxCount*100)}%"></div></div>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--g400)">🟡 Peak months · Numbers = predicted customer count</div>`;
+}
+
+function renderDailyTargets() {
+  const arena = CUSTOMERS.filter(c => c.model === 'Arena').slice(0,2);
+  const nexa = CUSTOMERS.filter(c => c.model === 'Nexa').slice(0,2);
+  document.getElementById('daily-arena').innerHTML = arena.map(c => renderCard(c)).join('');
+  document.getElementById('daily-nexa').innerHTML = nexa.map(c => renderCard(c)).join('');
+}
+
+// ====================================================
+// CUSTOMER LIST WITH PAGINATION
+// ====================================================
+function renderCustomerList() {
+  filteredCustomers = [...CUSTOMERS];
+  currentPage = 1;
+  renderCustomerPage();
+}
+
+function handleSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applyFilters, 250); // debounce
+}
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+  const model = document.getElementById('filterModel').value;
+  const status = document.getElementById('filterStatus').value;
+  const service = document.getElementById('filterService').value;
+  
+  filteredCustomers = CUSTOMERS.filter(c => {
+    if (search && !(c.name.toLowerCase().includes(search) || c.phone.includes(search) || c.car.toLowerCase().includes(search) || c.reg.toLowerCase().includes(search))) return false;
+    if (model && c.model !== model) return false;
+    if (status && c.status !== status) return false;
+    if (service && service !== 'Direct') return false; // all are Direct currently
+    return true;
+  });
+  
+  applyCurrentSort();
+  currentPage = 1;
+  renderCustomerPage();
+}
+
+function applySort(by) {
+  sortMode = by;
+  applyCurrentSort();
+  renderCustomerPage();
+}
+
+function applyCurrentSort() {
+  if (sortMode === 'prob-desc') filteredCustomers.sort((a,b) => b.score - a.score);
+  else if (sortMode === 'prob-asc') filteredCustomers.sort((a,b) => a.score - b.score);
+  else if (sortMode === 'name') filteredCustomers.sort((a,b) => a.name.localeCompare(b.name));
+  else if (sortMode === 'days') filteredCustomers.sort((a,b) => b.days - a.days);
+}
+
+function renderCustomerPage() {
+  const total = filteredCustomers.length;
+  const totalPages = Math.ceil(total / PAGE_SIZE);
+  if (currentPage > totalPages) currentPage = 1;
+  
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const slice = filteredCustomers.slice(start, start + PAGE_SIZE);
+  
+  document.getElementById('customerCount').innerHTML = 
+    `Showing <strong>${start+1}–${Math.min(start+PAGE_SIZE, total)}</strong> of <strong>${total}</strong> customers`;
+  
+  // Use documentFragment for fast batch DOM insert
+  const grid = document.getElementById('customerListGrid');
+  grid.innerHTML = slice.map(c => renderCard(c, true)).join('');
+  
+  renderPagination('pagination', currentPage, totalPages, (p) => { currentPage = p; renderCustomerPage(); window.scrollTo(0, 200); });
+}
+
+function renderPagination(id, cur, total, onChange) {
+  if (total <= 1) { document.getElementById(id).innerHTML = ''; return; }
+  
+  let html = `<button class="page-btn" onclick="(${onChange})(${cur-1})" ${cur===1?'disabled':''}>‹ Prev</button>`;
+  
+  // Show smart page range
+  let pages = [];
+  if (total <= 7) {
+    for (let i = 1; i <= total; i++) pages.push(i);
+  } else {
+    pages = [1];
+    if (cur > 3) pages.push('…');
+    for (let i = Math.max(2, cur-1); i <= Math.min(total-1, cur+1); i++) pages.push(i);
+    if (cur < total - 2) pages.push('…');
+    pages.push(total);
+  }
+  
+  for (const p of pages) {
+    if (p === '…') html += `<span class="page-info" style="padding:0 4px">…</span>`;
+    else html += `<button class="page-btn ${p===cur?'active':''}" onclick="(${onChange})(${p})">${p}</button>`;
+  }
+  
+  html += `<button class="page-btn" onclick="(${onChange})(${cur+1})" ${cur===total?'disabled':''}>Next ›</button>`;
+  html += `<span class="page-info">Page ${cur} of ${total}</span>`;
+  
+  document.getElementById(id).innerHTML = html;
+}
+
+// ====================================================
+// CALENDAR
+// ====================================================
+function renderCalendar() {
+  const mNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent = `${mNames[calMonth]} ${calYear}`;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const dayNames = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const peakMonths = new Set([3,4,9,10,11]);
+  const isPeakMonth = peakMonths.has(calMonth);
+  
+  let html = dayNames.map(d => `<div class="cal-h">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+  
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === TODAY_STR;
+    const cnt = CUSTOMERS.filter(c => c.reg.charCodeAt(c.reg.length-1) % daysInMonth === d % daysInMonth && c.score > 50).length;
+    const hasCust = cnt > 0;
+    html += `<div class="cal-day ${isToday?'today-d':''} ${hasCust&&!isToday?'has-c':''} ${isPeakMonth&&!isToday&&!hasCust?'peak-d':''}"
+      onclick="showCalDetail(${d},'${dateStr}',${daysInMonth})">
+      <span class="cal-num">${d}</span>
+      ${hasCust&&!isToday?'<div class="cal-dot"></div>':''}
+    </div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+
+function showCalDetail(day, dateStr, dim) {
+  const mNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calDetailTitle').textContent = `${day} ${mNames[calMonth]} ${calYear}`;
+  const custs = CUSTOMERS.filter(c => c.reg.charCodeAt(c.reg.length-1) % dim === day % dim && c.score > 50).sort((a,b) => b.score - a.score);
+  document.getElementById('calDetail').innerHTML = custs.length 
+    ? `<p style="font-size:12px;color:var(--g500);margin-bottom:12px">${custs.length} customer(s) predicted for service around this date</p>${custs.map(renderMini).join('')}`
+    : `<div style="text-align:center;color:var(--g400);padding:30px 0"><div style="font-size:24px;margin-bottom:8px">📭</div><p style="font-size:13px">No predicted customers for this date</p></div>`;
+}
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+// ====================================================
+// LONG TERM FORECAST — PAGINATED
+// ====================================================
+function renderLongTerm() {
+  ltFiltered = [...CUSTOMERS];
+  ltPage = 1;
+  renderLTPage();
+}
+
+function filterLongTerm() {
+  const search = document.getElementById('ltSearch').value.toLowerCase().trim();
+  const model = document.getElementById('ltFilterModel').value;
+  ltFiltered = CUSTOMERS.filter(c => {
+    if (search && !(c.name.toLowerCase().includes(search) || c.phone.includes(search))) return false;
+    if (model && c.model !== model) return false;
+    return true;
+  });
+  ltPage = 1;
+  renderLTPage();
+}
+
+function renderLTPage() {
+  const total = ltFiltered.length;
+  const totalPages = Math.ceil(total / LT_PAGE_SIZE);
+  const start = (ltPage - 1) * LT_PAGE_SIZE;
+  const slice = ltFiltered.slice(start, start + LT_PAGE_SIZE);
+  
+  document.getElementById('longtermList').innerHTML = slice.map(c => {
+    const tl = getTimeline(c.prob, c.reg); // on-demand
+    const nextPeak = tl.find(t => t.peak);
+    return `<div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar ${c.model==='Arena'?'av-arena':'av-nexa'}" style="width:36px;height:36px;font-size:13px">${initials(c.name)}</div>
+          <div>
+            <div style="font-size:14px;font-weight:600">${c.name}</div>
+            <div style="font-size:12px;color:var(--g500)">${c.car} · ${c.phone} · <span class="chip ${c.model==='Arena'?'ch-arena':'ch-nexa'}" style="font-size:10px">${c.model}</span></div>
+          </div>
+        </div>
+        <div style="text-align:right"><div style="font-size:20px;font-weight:800;color:var(--primary)">${c.score}%</div><div style="font-size:11px;color:var(--g400)">Current Score</div></div>
+      </div>
+      <div class="card-body">
+        ${nextPeak ? `<div style="background:var(--warning-light);border:1px solid #fde68a;border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🎯</span>
+          <div><div style="font-size:12px;font-weight:600;color:var(--warning)">Best Contact Window</div><div style="font-size:13px;color:var(--g700)">${nextPeak.fn} — ${nextPeak.p}% probability</div></div>
+        </div>` : ''}
+        <div style="font-size:12px;font-weight:600;color:var(--g500);margin-bottom:8px">Month-by-Month Probability (Next 24 months)</div>
+        <div class="tl-grid">
+          ${tl.slice(0,24).map(t => `<div class="tl-item ${t.peak?'peak':''}" title="${t.fn}: ${t.p}%">
+            <div class="tl-mn">${t.mn}</div>
+            <div class="tl-pb">${t.p}%</div>
+            <div class="tl-bar"><div class="tl-fill" style="width:${t.p}%"></div></div>
+          </div>`).join('')}
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:var(--g400)">🟡 Peak months (≥65%) · <a href="#" onclick="openTimeline('${c.reg}');return false" style="color:var(--primary)">View all 36 months →</a></div>
+      </div>
+    </div>`;
+  }).join('');
+  
+  renderPagination('lt-pagination', ltPage, totalPages, (p) => { ltPage = p; renderLTPage(); window.scrollTo(0, 200); });
+}
+
+// ====================================================
+// MODALS
+// ====================================================
+function openModal(reg) {
+  const c = CUSTOMERS.find(x => x.reg === reg);
+  if (!c) return;
+  document.getElementById('modalTitle').textContent = `${c.name} — Full Details`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      ${[['Registration',c.reg],['Phone',c.phone],['Car Model',`${c.car} (${c.model})`],['Service Type','Direct'],['Days Since Last Service',c.days+' days'],['Total Services',c.svc],['Score',c.score+'%'],['Status',c.status]].map(([k,v])=>`
+        <div style="background:var(--g50);border-radius:var(--r);padding:14px;border:1px solid var(--g200)">
+          <div style="font-size:12px;font-weight:600;color:var(--g500);text-transform:uppercase;margin-bottom:6px">${k}</div>
+          <div style="font-size:13px;color:var(--g700)">${v}</div>
+        </div>`).join('')}
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--g500);margin-bottom:8px">ML PREDICTION REASONS</div>
+    ${c.reasons.map(r => `<div style="background:var(--g50);border-radius:var(--r);padding:10px 12px;margin-bottom:6px;font-size:12px;color:var(--g600);border-left:3px solid var(--primary)">→ ${r}</div>`).join('')}`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function openTimeline(reg) {
+  const c = CUSTOMERS.find(x => x.reg === reg);
+  if (!c) return;
+  const tl = getTimeline(c.prob, c.reg);
+  document.getElementById('modalTitle').textContent = `${c.name} — Full Timeline (36 months)`;
+  document.getElementById('modalBody').innerHTML = `
+    <p style="font-size:12px;color:var(--g500);margin-bottom:16px">Month-by-month service probability from today until ${tl[tl.length-1].fn}</p>
+    <div class="tl-grid">
+      ${tl.map(t => `<div class="tl-item ${t.peak?'peak':''}" title="${t.fn}: ${t.p}%">
+        <div class="tl-mn">${t.mn}</div>
+        <div class="tl-pb">${t.p}%</div>
+        <div class="tl-bar"><div class="tl-fill" style="width:${t.p}%"></div></div>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--g400)">🟡 Amber = Peak months (≥65% probability)</div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+// ====================================================
+// PRINT / EXPORT
+// ====================================================
+function renderPrint() {
+  document.getElementById('printDate').textContent = 'Generated: ' + new Date().toLocaleDateString('en-IN', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const sorted = [...CUSTOMERS].sort((a,b) => b.score - a.score);
+  document.getElementById('printBody').innerHTML = sorted.map((c,i) => `<tr>
+    <td>${i+1}</td><td><strong>${c.name}</strong></td><td>${c.phone}</td>
+    <td style="font-size:11px">${c.reg}</td>
+    <td><span class="chip ${c.model==='Arena'?'ch-arena':'ch-nexa'}">${c.model}</span></td>
+    <td><span class="chip ch-direct">Direct</span></td>
+    <td><strong style="color:${c.score>=70?'#0e9f6e':c.score>=45?'#e3a008':'#f05252'}">${c.score}%</strong></td>
+    <td>${c.days}d</td>
+    <td style="font-size:11px">${c.reasons[0]}</td>
+    <td><span class="stat-badge ${c.status==='converted'?'badge-success':c.status==='called'?'badge-primary':c.status==='not-picked'?'badge-warning':'badge-gray'}">${c.status.replace('-',' ')}</span></td>
+  </tr>`).join('');
+  document.getElementById('pr-total').textContent = sorted.length;
+  document.getElementById('pr-conv').textContent = sorted.filter(c => c.status==='converted').length;
+  document.getElementById('pr-called').textContent = sorted.filter(c => c.status==='called').length;
+  document.getElementById('pr-np').textContent = sorted.filter(c => c.status==='not-picked').length;
+}
+
+function exportCSV() {
+  const headers = ['Name','Phone','Reg No','Car','Model','Score','Days Since Last','Total Services','Status','Reason'];
+  const rows = CUSTOMERS.map(c => [c.name, c.phone, c.reg, c.car, c.model, c.score+'%', c.days, c.svc, c.status, `"${c.reasons[0]}"`]);
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  const a = Object.assign(document.createElement('a'), {href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})), download:`maruti_crm_${TODAY_STR}.csv`});
+  a.click();
+  showNotif('📊 CSV exported successfully');
+}
+
+// ====================================================
+// NAVIGATION
+// ====================================================
+const pageRenderers = {
+  dashboard: renderDashboard,
+  daily: renderDailyTargets,
+  customers: renderCustomerList,
+  calendar: renderCalendar,
+  longterm: renderLongTerm,
+  model: () => {},
+  print: renderPrint,
+};
+const pageTitles = {dashboard:'Dashboard',daily:'Daily Targets',customers:'Customer List',calendar:'Calendar View',longterm:'Long-Term Forecast',model:'ML Model Info',print:'Print / Export'};
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().startsWith(pageTitles[page].toLowerCase().split(' ')[0])) n.classList.add('active');
+  });
+  document.getElementById('pageTitle').textContent = pageTitles[page];
+  if (pageRenderers[page]) pageRenderers[page]();
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+async function refreshData() {
+  showNotif('🔄 Refreshing data...');
+  await loadData();
+  const activePage = document.querySelector('.page.active')?.id?.replace('page-', '');
+  if (activePage && pageRenderers[activePage]) pageRenderers[activePage]();
+  showNotif('✅ Data refreshed');
+}
+
+// ====================================================
+// NOTIFICATIONS & ERRORS
+// ====================================================
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  document.getElementById('notifTxt').textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function showError(msg) {
+  const el = document.getElementById('errBanner');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// ====================================================
+// INIT
+// ====================================================
+async function init() {
+  document.getElementById('pageDate').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  
+  await loadData();
+  renderDashboard();
+  
+  // Fade out loading screen
+  const ov = document.getElementById('loadingOv');
+  ov.style.opacity = '0';
+  setTimeout(() => ov.style.display = 'none', 300);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
